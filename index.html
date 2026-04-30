@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CarlTress Obligation — Patty</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{--bg:#f0f2f8;--bg2:#ffffff;--bg3:#eaecf4;--border:rgba(0,0,0,0.07);--border2:rgba(0,0,0,0.13);--text:#14142a;--muted:#6b7280;}
+body{font-family:'Sora',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+
+/* TOPBAR */
+.topbar{background:#fff;border-bottom:1.5px solid var(--border);padding:0 28px;display:flex;align-items:center;justify-content:space-between;height:58px;position:sticky;top:0;z-index:300;box-shadow:0 2px 8px rgba(0,0,0,0.06);}
+.logo{font-size:19px;font-weight:800;letter-spacing:-0.5px;}.logo span{color:#5b4edb;}
+.topbar-right{display:flex;align-items:center;gap:10px;}
+.pill{font-size:11px;font-weight:600;padding:4px 12px;border-radius:20px;border:1.5px solid;}
+.pill-13{background:#ede9fe;border-color:#7c3aed;color:#5b21b6;}
+.pill-28{background:#d1fae5;border-color:#059669;color:#065f46;}
+.topbar-user{font-size:12px;font-weight:600;color:var(--muted);}
+.logout-btn{font-family:'Sora',sans-serif;font-size:12px;font-weight:700;padding:7px 16px;border-radius:9px;border:1.5px solid #c4b5fd;background:#ede9fe;color:#5b21b6;cursor:pointer;transition:all .15s;}
+.logout-btn:hover{background:#ddd6fe;}
+.sync-dot{width:8px;height:8px;border-radius:50%;background:#10b981;display:inline-block;box-shadow:0 0 0 2px #d1fae5;margin-right:2px;}
+.sync-dot.syncing{background:#f59e0b;box-shadow:0 0 0 2px #fef3c7;animation:blink 1s infinite;}
+.sync-dot.error{background:#ef4444;box-shadow:0 0 0 2px #fee2e2;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* STICKY STATS HEADER */
+#statsHeader{position:sticky;top:58px;z-index:200;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-bottom:2px solid var(--border);box-shadow:0 4px 18px rgba(0,0,0,0.08);}
+.sh-cell{padding:14px 20px;display:flex;align-items:center;gap:13px;border-right:1px solid var(--border);transition:background .15s;cursor:default;}
+.sh-cell:last-child{border-right:none;}
+.sh-cell:hover{background:#f8f7ff;}
+.sh-icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;}
+.sh-icon-red{background:#fff0f0;}.sh-icon-amber{background:#fffbeb;}.sh-icon-green{background:#f0fdf4;}.sh-icon-blue{background:#eff6ff;}
+.sh-info{flex:1;min-width:0;}
+.sh-label{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.9px;color:var(--muted);margin-bottom:2px;}
+.sh-val{font-family:'DM Mono',monospace;font-size:16px;font-weight:700;letter-spacing:-.3px;line-height:1.15;}
+.sh-val-red{color:#dc2626;}.sh-val-amber{color:#d97706;}.sh-val-green{color:#059669;}.sh-val-blue{color:#2563eb;}
+.sh-sub{font-size:10px;color:var(--muted);margin-top:2px;}
+.sh-bar{height:3px;background:var(--bg3);border-radius:3px;margin-top:5px;overflow:hidden;}
+.sh-bar-fill{height:100%;border-radius:3px;transition:width .8s ease;}
+
+/* MAIN */
+main{max-width:1240px;margin:0 auto;padding:22px 20px 80px;}
+
+/* COUNTDOWN BAND */
+.countdown-band{background:linear-gradient(135deg,#4f46e5 0%,#7c3aed 55%,#a855f7 100%);border-radius:20px;padding:20px 26px;margin-bottom:22px;display:flex;align-items:center;gap:24px;box-shadow:0 6px 28px rgba(79,70,229,.3);}
+.cd-item{text-align:center;flex:1;}
+.cd-days{font-size:44px;font-weight:800;font-family:'DM Mono',monospace;color:#fff;line-height:1;}
+.cd-label{font-size:11px;color:rgba(255,255,255,.75);font-weight:500;margin-top:3px;}
+.cd-divider{width:1px;height:60px;background:rgba(255,255,255,.25);}
+.cd-next{flex:none;}
+.cd-next p{font-size:11px;color:rgba(255,255,255,.65);margin-bottom:1px;}
+.cd-next span{font-size:13px;color:#fff;font-weight:600;display:block;margin-bottom:8px;}
+.cd-actions{display:flex;flex-direction:column;gap:8px;margin-left:auto;}
+.cdb{font-family:'Sora',sans-serif;font-size:12px;font-weight:700;padding:10px 20px;border-radius:11px;border:none;cursor:pointer;transition:all .15s;white-space:nowrap;}
+.cdb-white{background:#fff;color:#4f46e5;}.cdb-white:hover{background:#ede9fe;transform:translateY(-1px);}
+.cdb-out{background:rgba(255,255,255,.15);color:#fff;border:1.5px solid rgba(255,255,255,.4);}.cdb-out:hover{background:rgba(255,255,255,.25);transform:translateY(-1px);}
+
+/* SECTION HEADINGS */
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+.sec-bar{width:4px;height:22px;border-radius:4px;}
+.sec-bar-purple{background:linear-gradient(180deg,#7c3aed,#a855f7);}
+.sec-bar-teal{background:linear-gradient(180deg,#0d9488,#14b8a6);}
+.sec-bar-blue{background:linear-gradient(180deg,#2563eb,#60a5fa);}
+.sec-bar-green{background:linear-gradient(180deg,#059669,#34d399);}
+.sec-head h2{font-size:15px;font-weight:800;}
+.sec-head em{font-size:11px;color:var(--muted);font-style:normal;font-weight:500;}
+
+/* PAYDAY CARDS */
+.payday-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;}
+.pc{border-radius:20px;padding:22px;box-shadow:0 4px 18px rgba(0,0,0,.07);}
+.pc-13{background:linear-gradient(150deg,#faf5ff 0%,#ede9fe 100%);border:2px solid #c4b5fd;}
+.pc-28{background:linear-gradient(150deg,#f0fdf4 0%,#dcfce7 100%);border:2px solid #86efac;}
+.pc-head{display:flex;align-items:center;gap:14px;margin-bottom:18px;}
+.pc-badge{width:48px;height:48px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;flex-shrink:0;}
+.pc-badge-13{background:#7c3aed;color:#fff;box-shadow:0 4px 14px rgba(124,58,237,.35);}
+.pc-badge-28{background:#059669;color:#fff;box-shadow:0 4px 14px rgba(5,150,105,.35);}
+.pc-head-info h3{font-size:17px;font-weight:800;}
+.pc-13 .pc-head-info h3{color:#5b21b6;}
+.pc-28 .pc-head-info h3{color:#065f46;}
+.pc-head-info p{font-size:11px;color:var(--muted);}
+.pc-row{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-radius:10px;margin-bottom:3px;transition:background .1s;}
+.pc-row:hover{background:rgba(0,0,0,.04);}
+.pc-row-name{font-size:13px;font-weight:500;}
+.pc-row-amt{font-family:'DM Mono',monospace;font-size:13px;font-weight:700;}
+.pc-13 .pc-row-amt{color:#6d28d9;}.pc-28 .pc-row-amt{color:#047857;}
+.pc-foot{display:flex;justify-content:space-between;align-items:center;padding:14px 12px 0;margin-top:8px;border-top:2px dashed rgba(0,0,0,.1);}
+.pc-foot-label{font-size:12px;font-weight:700;color:var(--muted);}
+.pc-foot-total{font-family:'DM Mono',monospace;font-size:24px;font-weight:800;}
+.pc-13 .pc-foot-total{color:#5b21b6;}.pc-28 .pc-foot-total{color:#059669;}
+
+/* CHARTS */
+.charts-grid{display:grid;grid-template-columns:1fr 1.7fr;gap:16px;margin-bottom:24px;}
+.chart-card{background:#fff;border-radius:20px;padding:22px;box-shadow:0 2px 12px rgba(0,0,0,.05);border:1px solid var(--border);}
+.chart-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-bottom:14px;}
+.donut-legend{display:flex;gap:18px;justify-content:center;margin-top:12px;}
+.dleg{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);}
+.dleg-sq{width:10px;height:10px;border-radius:3px;}
+
+/* TABLE */
+.table-wrap{background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.06);border:1px solid var(--border);}
+.table-toolbar{display:flex;align-items:center;justify-content:space-between;padding:15px 20px;background:linear-gradient(90deg,#faf8ff,#f0fdf6);border-bottom:1.5px solid var(--border);}
+.table-toolbar-title{font-size:14px;font-weight:800;}
+.search-box{display:flex;align-items:center;gap:7px;background:#fff;border:1.5px solid var(--border2);border-radius:10px;padding:7px 12px;}
+.search-box input{font-family:'Sora',sans-serif;font-size:12px;border:none;outline:none;color:var(--text);width:180px;background:transparent;}
+table{width:100%;border-collapse:collapse;}
+thead th{background:#f8f6ff;padding:10px 14px;text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);font-weight:700;border-bottom:2px solid var(--border);white-space:nowrap;}
+tbody tr{border-bottom:1px solid var(--border);transition:background .1s;}
+tbody tr:last-child{border-bottom:none;}
+tbody tr:hover{background:#fbfaff;}
+td{padding:10px 14px;vertical-align:middle;}
+.td-name{font-weight:700;font-size:13px;}
+.td-mono{font-family:'DM Mono',monospace;font-size:12px;}
+/* color-coded rows by payday */
+tr.r13{border-left:3px solid #7c3aed;}
+tr.r28{border-left:3px solid #059669;}
+tr.rboth{border-left:3px solid #d97706;}
+tr.rdone{border-left:3px solid #d1d5db;opacity:.65;}
+.badge{font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px;}
+.b-active{background:#d1fae5;color:#065f46;}.b-paid{background:#ede9fe;color:#5b21b6;}
+.b-13{background:#ede9fe;color:#5b21b6;}.b-28{background:#d1fae5;color:#065f46;}.b-both{background:#fef3c7;color:#92400e;}
+.pbar{width:100%;height:6px;background:var(--bg3);border-radius:6px;overflow:hidden;}
+.pfill{height:100%;border-radius:6px;transition:width .6s;}
+.pfill-lo{background:linear-gradient(90deg,#ef4444,#f87171);}
+.pfill-mid{background:linear-gradient(90deg,#f59e0b,#fcd34d);}
+.pfill-hi{background:linear-gradient(90deg,#10b981,#34d399);}
+.acts{display:flex;gap:5px;}
+.btn{font-family:'Sora',sans-serif;font-size:11px;font-weight:700;padding:5px 11px;border-radius:7px;border:1.5px solid;cursor:pointer;transition:all .13s;}
+.btn-pay{background:#059669;border-color:#059669;color:#fff;}.btn-pay:hover{background:#047857;transform:translateY(-1px);}
+.btn-pay:disabled{opacity:.35;cursor:not-allowed;transform:none;}
+.btn-edit{background:#fff;border-color:#c4b5fd;color:#5b21b6;}.btn-edit:hover{background:#ede9fe;}
+.btn-del{background:#fff;border-color:#fca5a5;color:#b91c1c;}.btn-del:hover{background:#fff5f5;}
+.btn-lg{font-size:13px;padding:10px 20px;border-radius:10px;border:none;cursor:pointer;font-family:'Sora',sans-serif;font-weight:700;transition:all .15s;}
+.btn-primary{background:#5b4edb;color:#fff;}.btn-primary:hover{background:#4a3ec4;transform:translateY(-1px);}
+.btn-success{background:#059669;color:#fff;}.btn-success:hover{background:#047857;}
+.btn-ghost{background:#fff;border:1.5px solid var(--border2);color:var(--muted);}.btn-ghost:hover{border-color:#5b4edb;color:#5b4edb;}
+
+/* MODALS */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:1000;align-items:center;justify-content:center;}
+.modal-overlay.active{display:flex;}
+.modal{background:#fff;border-radius:22px;padding:30px;width:500px;max-width:96vw;max-height:92vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.18);}
+.modal-stripe{height:5px;margin:-30px -30px 24px;border-radius:22px 22px 0 0;}
+.ms-purple{background:linear-gradient(90deg,#7c3aed,#a855f7);}
+.ms-green{background:linear-gradient(90deg,#059669,#34d399);}
+.ms-blue{background:linear-gradient(90deg,#2563eb,#60a5fa);}
+.modal-title{font-size:18px;font-weight:800;margin-bottom:5px;}
+.modal-sub{font-size:12px;color:var(--muted);margin-bottom:20px;}
+.form-group{margin-bottom:15px;}
+.form-label{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px;display:block;}
+.form-input{width:100%;background:var(--bg3);border:1.5px solid var(--border2);border-radius:10px;color:var(--text);font-family:'Sora',sans-serif;font-size:13px;padding:11px 13px;outline:none;transition:border .15s,box-shadow .15s;}
+.form-input:focus{border-color:#5b4edb;background:#fff;box-shadow:0 0 0 3px rgba(91,78,219,.1);}
+select.form-input{cursor:pointer;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;padding-top:16px;border-top:1px solid var(--border);}
+.pay-info{background:#f0fdf4;border:1.5px solid #86efac;border-radius:12px;padding:12px 16px;font-size:12px;color:#065f46;margin-bottom:16px;font-weight:600;line-height:1.6;}
+
+/* TOAST */
+.toast{position:fixed;bottom:28px;right:28px;background:#fff;padding:13px 18px;border-radius:14px;font-size:13px;font-weight:600;z-index:3000;transform:translateY(80px);opacity:0;transition:all .35s cubic-bezier(.34,1.56,.64,1);box-shadow:0 8px 32px rgba(0,0,0,.13);display:flex;align-items:center;gap:10px;border-left:4px solid #059669;min-width:220px;}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast-icon{font-size:18px;}
+
+/* CLOUD BANNER */
+.cloud-banner{border-radius:12px;padding:10px 18px;font-size:12px;font-weight:600;margin-bottom:18px;display:flex;align-items:center;gap:8px;}
+.cloud-banner.warn{background:#fffbeb;border:1.5px solid #fcd34d;color:#92400e;}
+.cloud-banner.ok{background:#f0fdf4;border:1.5px solid #86efac;color:#065f46;}
+.cloud-banner.hidden{display:none;}
+
+/* EMPTY */
+.empty-state{text-align:center;padding:52px;color:var(--muted);font-size:13px;}
+
+/* LOGIN */
+#loginScreen{position:fixed;inset:0;z-index:9999;background:linear-gradient(135deg,#eef0fb,#e8eaf6 50%,#ede9fe);display:flex;align-items:center;justify-content:center;}
+#loginScreen.hidden{display:none;}
+.lcard{background:#fff;border-radius:26px;padding:46px 42px;width:410px;max-width:94vw;box-shadow:0 16px 56px rgba(91,78,219,.16);border:1.5px solid rgba(91,78,219,.12);}
+.llogo{width:68px;height:68px;border-radius:22px;background:linear-gradient(135deg,#5b4edb,#8b5cf6);display:flex;align-items:center;justify-content:center;margin:0 auto 18px;font-size:30px;}
+.ltitle{font-size:24px;font-weight:800;color:#14142a;text-align:center;margin-bottom:4px;}
+.lsub{font-size:13px;color:#6b7280;text-align:center;margin-bottom:32px;}
+.lfield{margin-bottom:16px;}
+.llabel{font-size:10px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:.8px;display:block;margin-bottom:7px;}
+.linput-wrap{position:relative;}
+.linput{width:100%;padding:13px 44px 13px 14px;border:1.5px solid #e5e7eb;border-radius:12px;font-family:'Sora',sans-serif;font-size:14px;color:#14142a;background:#f9fafb;outline:none;transition:border .15s,box-shadow .15s;}
+.linput:focus{border-color:#5b4edb;background:#fff;box-shadow:0 0 0 3px rgba(91,78,219,.1);}
+.toggle-pw{position:absolute;right:13px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#9ca3af;font-size:17px;padding:0;line-height:1;}
+.lbtn{width:100%;padding:14px;border-radius:12px;border:none;background:linear-gradient(135deg,#5b4edb,#7c3aed);color:#fff;font-family:'Sora',sans-serif;font-size:15px;font-weight:800;cursor:pointer;margin-top:8px;transition:all .15s;}
+.lbtn:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(91,78,219,.3);}
+.lerror{background:#fef2f2;border:1.5px solid #fca5a5;color:#b91c1c;border-radius:10px;padding:11px 14px;font-size:13px;margin-bottom:16px;display:none;text-align:center;font-weight:600;}
+.lerror.show{display:block;}
+.lattempts{font-size:11px;color:#9ca3af;text-align:center;margin-top:14px;}
+.llocked{background:#fff7ed;border:1.5px solid #fed7aa;color:#c2410c;border-radius:10px;padding:12px 14px;font-size:13px;text-align:center;display:none;font-weight:600;}
+.llocked.show{display:block;}
+
+/* TAB SWITCHER */
+.tab-bar{display:flex;align-items:center;gap:0;background:#f0f2f8;border-radius:12px;padding:4px;width:fit-content;}
+.tab-btn{font-family:'Sora',sans-serif;font-size:12px;font-weight:700;padding:7px 20px;border-radius:9px;border:none;cursor:pointer;transition:all .18s;color:var(--muted);background:transparent;display:flex;align-items:center;gap:6px;}
+.tab-btn.active-tab{background:#fff;color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,.10);}
+.tab-btn .tab-count{font-size:10px;font-weight:800;padding:2px 7px;border-radius:20px;min-width:20px;text-align:center;}
+.tab-btn.active-tab .tab-count-active{background:#059669;color:#fff;}
+.tab-btn.active-tab .tab-count-paid{background:#7c3aed;color:#fff;}
+.tab-btn:not(.active-tab) .tab-count{background:#e5e7eb;color:#6b7280;}
+.tab-panel{display:none;}.tab-panel.show{display:block;}
+
+/* SECTION DIVIDER */
+.section-divider{display:flex;align-items:center;gap:12px;margin:6px 0 12px;}
+.section-divider-label{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:1px;white-space:nowrap;padding:3px 12px;border-radius:20px;}
+.sdl-active{background:#d1fae5;color:#065f46;}
+.sdl-paid{background:#ede9fe;color:#5b21b6;}
+.section-divider-line{flex:1;height:1.5px;border-radius:2px;}
+.sdl-line-active{background:linear-gradient(90deg,#86efac,transparent);}
+.sdl-line-paid{background:linear-gradient(90deg,#c4b5fd,transparent);}
+
+/* 3D PIE CANVAS */
+#pie3dCanvas{display:block;margin:0 auto;}
+
+/* PAID ROW STYLING */
+tr.rdone td{color:#9ca3af !important;}
+tr.rdone .td-name{color:#9ca3af;text-decoration:line-through;text-decoration-color:#d1d5db;}
+
+/* PAYDAY STRIKETHROUGH */
+.pc-row.pc-paid-cycle{opacity:.6;}
+.pc-row.pc-paid-cycle .pc-row-name{text-decoration:line-through;text-decoration-color:rgba(0,0,0,.35);color:var(--muted);}
+.pc-row.pc-paid-cycle .pc-row-amt{text-decoration:line-through;text-decoration-color:rgba(0,0,0,.35);}
+.pc-paid-tag{font-size:9px;font-weight:800;padding:1px 7px;border-radius:10px;background:#d1fae5;color:#065f46;margin-left:6px;vertical-align:middle;white-space:nowrap;}
+.pc-paid-tag-13{background:#ede9fe;color:#5b21b6;}
+.pc-waiting-tag{font-size:9px;font-weight:700;padding:1px 7px;border-radius:10px;background:#f3f4f6;color:#9ca3af;margin-left:6px;vertical-align:middle;white-space:nowrap;border:1px dashed #d1d5db;}
+.pc-row.pc-waiting{opacity:.45;}
+.pc-row.pc-waiting .pc-row-name{color:#9ca3af;font-style:italic;}
+.pc-row.pc-waiting .pc-row-amt{color:#9ca3af;}
+
+/* MONTHLY RESET BANNER */
+.reset-banner{background:linear-gradient(90deg,#fef3c7,#fffbeb);border:1.5px solid #fcd34d;border-radius:14px;padding:13px 20px;margin-bottom:18px;display:flex;align-items:center;gap:12px;box-shadow:0 2px 8px rgba(251,191,36,.15);}
+.reset-banner.hidden{display:none;}
+.reset-banner-icon{font-size:22px;flex-shrink:0;}
+.reset-banner-text{flex:1;}
+.reset-banner-title{font-size:13px;font-weight:800;color:#92400e;margin-bottom:2px;}
+.reset-banner-sub{font-size:11px;color:#b45309;font-weight:500;}
+.reset-banner-btn{font-family:'Sora',sans-serif;font-size:11px;font-weight:800;padding:7px 14px;border-radius:8px;border:none;background:#f59e0b;color:#fff;cursor:pointer;white-space:nowrap;transition:all .15s;}
+.reset-banner-btn:hover{background:#d97706;transform:translateY(-1px);}
+
+/* CYCLE PROGRESS BAR in payday cards */
+.cycle-progress{margin-top:12px;padding-top:10px;border-top:1px dashed rgba(0,0,0,.08);}
+.cycle-progress-label{font-size:10px;color:var(--muted);font-weight:600;margin-bottom:5px;display:flex;justify-content:space-between;}
+.cycle-pbar{height:6px;background:rgba(0,0,0,.08);border-radius:6px;overflow:hidden;}
+.cycle-pfill-13{height:100%;border-radius:6px;background:linear-gradient(90deg,#7c3aed,#a855f7);transition:width .6s;}
+.cycle-pfill-28{height:100%;border-radius:6px;background:linear-gradient(90deg,#059669,#34d399);transition:width .6s;}
+
+@media(max-width:768px){
+  #statsHeader{grid-template-columns:1fr 1fr;}
+  .sh-cell{padding:11px 14px;}.sh-val{font-size:13px;}
+  .payday-grid,.charts-grid,.form-row{grid-template-columns:1fr;}
+  .countdown-band{flex-wrap:wrap;}.cd-actions{flex-direction:row;margin-left:0;}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="lcard">
+    <div class="llogo">💰</div>
+    <div class="ltitle">CarlTress Obligation</div>
+    <div class="lsub">Sign in to your personal obligation tracker</div>
+    <div class="lerror" id="loginError">Incorrect username or password.</div>
+    <div class="llocked" id="loginLocked">Too many attempts. Wait <span id="lockTimer">60</span>s.</div>
+    <div class="lfield">
+      <label class="llabel">Username</label>
+      <div class="linput-wrap">
+        <input class="linput" type="text" id="loginUser" placeholder="Enter username" autocomplete="username" onkeydown="if(event.key==='Enter')document.getElementById('loginPass').focus()">
+      </div>
+    </div>
+    <div class="lfield">
+      <label class="llabel">Password</label>
+      <div class="linput-wrap">
+        <input class="linput" type="password" id="loginPass" placeholder="Enter password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+        <button class="toggle-pw" onclick="togglePassword()" type="button">👁</button>
+      </div>
+    </div>
+    <button class="lbtn" onclick="doLogin()">Sign In →</button>
+    <div class="lattempts" id="attemptsMsg"></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="appWrapper" style="display:none;">
+
+<div class="topbar">
+  <div class="logo">CarlTress <span>Obligation</span></div>
+  <div class="topbar-right">
+    <div class="pill pill-13" id="pill13">13th: …</div>
+    <div class="pill pill-28" id="pill28">28th: …</div>
+    <span class="sync-dot" id="syncDot" title="Cloud sync"></span>
+    <span class="topbar-user" id="topbarUser"></span>
+    <button class="logout-btn" onclick="doLogout()">Sign out</button>
+  </div>
+</div>
+
+<!-- FROZEN STATS HEADER -->
+<div id="statsHeader">
+  <div class="sh-cell">
+    <div class="sh-icon sh-icon-red">🏦</div>
+    <div class="sh-info">
+      <div class="sh-label">Total Debt</div>
+      <div class="sh-val sh-val-red" id="statTotal">₱0</div>
+      <div class="sh-sub" id="statLoanCount">0 loans</div>
+    </div>
+  </div>
+  <div class="sh-cell">
+    <div class="sh-icon sh-icon-amber">⏳</div>
+    <div class="sh-info">
+      <div class="sh-label">Outstanding Balance</div>
+      <div class="sh-val sh-val-amber" id="statOutstanding">₱0</div>
+      <div class="sh-sub" id="statPct">0% remaining</div>
+      <div class="sh-bar"><div class="sh-bar-fill" id="outBar" style="background:#f59e0b;width:100%;"></div></div>
+    </div>
+  </div>
+  <div class="sh-cell">
+    <div class="sh-icon sh-icon-green">✅</div>
+    <div class="sh-info">
+      <div class="sh-label">Total Paid</div>
+      <div class="sh-val sh-val-green" id="statPaid">₱0</div>
+      <div class="sh-sub" id="statPaidPct">0% cleared</div>
+      <div class="sh-bar"><div class="sh-bar-fill" id="paidBar" style="background:#059669;width:0%;"></div></div>
+    </div>
+  </div>
+  <div class="sh-cell">
+    <div class="sh-icon sh-icon-blue">📅</div>
+    <div class="sh-info">
+      <div class="sh-label">Monthly Obligation</div>
+      <div class="sh-val sh-val-blue" id="statMonthly">₱0</div>
+      <div class="sh-sub">13th + 28th combined</div>
+    </div>
+  </div>
+</div>
+
+<main>
+
+  <div class="cloud-banner hidden" id="cloudBanner">
+    <span id="cloudBannerMsg"></span>
+  </div>
+
+  <!-- MONTHLY RESET BANNER -->
+  <div class="reset-banner hidden" id="resetBanner">
+    <div class="reset-banner-icon">🔄</div>
+    <div class="reset-banner-text">
+      <div class="reset-banner-title">New Month — Reset Payment Cycle</div>
+      <div class="reset-banner-sub" id="resetBannerSub">It's a new month! Mark all payments as unpaid to start your fresh cycle.</div>
+    </div>
+    <button class="reset-banner-btn" onclick="doMonthlyReset()">Reset Cycle Now</button>
+  </div>
+
+  <!-- COUNTDOWN -->
+  <div class="countdown-band">
+    <div class="cd-item">
+      <div class="cd-days" id="days13">—</div>
+      <div class="cd-label">days to 13th payday</div>
+    </div>
+    <div class="cd-divider"></div>
+    <div class="cd-item">
+      <div class="cd-days" id="days28">—</div>
+      <div class="cd-label">days to 28th payday</div>
+    </div>
+    <div class="cd-divider"></div>
+    <div class="cd-next">
+      <p>Next 13th</p><span id="next13date">—</span>
+      <p>Next 28th</p><span id="next28date">—</span>
+    </div>
+    <div class="cd-actions">
+      <button class="cdb cdb-white" onclick="openAddLoan()">＋ Add Loan</button>
+      <button class="cdb cdb-out" onclick="openAddPayment()">＋ Log Payment</button>
+    </div>
+  </div>
+
+  <!-- PAYDAY SCHEDULE -->
+  <div class="sec-head">
+    <div class="sec-bar sec-bar-purple"></div>
+    <h2>Payday Schedule</h2>
+    <em>your obligations per payday</em>
+  </div>
+  <div class="payday-grid">
+    <div class="pc pc-13">
+      <div class="pc-head">
+        <div class="pc-badge pc-badge-13">13</div>
+        <div class="pc-head-info">
+          <h3>13th Payday</h3>
+          <p id="next13label">Next: —</p>
+        </div>
+      </div>
+      <div id="payday13list"></div>
+      <div class="cycle-progress">
+        <div class="cycle-progress-label"><span>Cycle Progress</span><span id="cycle13label">0 / 0 paid</span></div>
+        <div class="cycle-pbar"><div class="cycle-pfill-13" id="cycle13bar" style="width:0%;"></div></div>
+      </div>
+      <div class="pc-foot">
+        <div class="pc-foot-label">Total Due on 13th</div>
+        <div class="pc-foot-total" id="total13">₱0</div>
+      </div>
+    </div>
+    <div class="pc pc-28">
+      <div class="pc-head">
+        <div class="pc-badge pc-badge-28">28</div>
+        <div class="pc-head-info">
+          <h3>28th Payday</h3>
+          <p id="next28label">Next: —</p>
+        </div>
+      </div>
+      <div id="payday28list"></div>
+      <div class="cycle-progress">
+        <div class="cycle-progress-label"><span>Cycle Progress</span><span id="cycle28label">0 / 0 paid</span></div>
+        <div class="cycle-pbar"><div class="cycle-pfill-28" id="cycle28bar" style="width:0%;"></div></div>
+      </div>
+      <div class="pc-foot">
+        <div class="pc-foot-label">Total Due on 28th</div>
+        <div class="pc-foot-total" id="total28">₱0</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHARTS -->
+  <div class="sec-head">
+    <div class="sec-bar sec-bar-blue"></div>
+    <h2>Debt Overview</h2>
+    <em>visual breakdown — bar colors: purple=13th, green=28th, amber=both</em>
+  </div>
+  <div class="charts-grid">
+    <div class="chart-card" style="display:flex;flex-direction:column;align-items:center;">
+      <div class="chart-title" style="width:100%;">Outstanding vs Paid — 3D View</div>
+      <canvas id="pie3dCanvas" width="260" height="260" role="img" aria-label="3D pie chart showing outstanding vs paid debt"></canvas>
+      <div class="donut-legend" style="margin-top:14px;">
+        <div class="dleg"><div class="dleg-sq" style="background:#dc2626;"></div>Outstanding</div>
+        <div class="dleg"><div class="dleg-sq" style="background:#059669;"></div>Paid</div>
+      </div>
+      <div id="pie3dTotals" style="margin-top:10px;font-size:11px;color:var(--muted);text-align:center;line-height:1.8;"></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Outstanding Balance per Loan</div>
+      <div style="position:relative;" id="barWrap">
+        <canvas id="barChart" role="img" aria-label="Bar chart: outstanding by loan">Outstanding by loan.</canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOANS TABLE -->
+  <div class="sec-head">
+    <div class="sec-bar sec-bar-green"></div>
+    <h2>Loan Tracker</h2>
+    <em>sorted smallest → highest outstanding · purple=13th · green=28th · amber=both</em>
+  </div>
+  <div class="table-wrap">
+    <div class="table-toolbar" style="flex-wrap:wrap;gap:10px;">
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+        <div class="table-toolbar-title">All Loans</div>
+        <div class="tab-bar">
+          <button class="tab-btn active-tab" id="tabActive" onclick="switchTab('active')">
+            🟢 Active <span class="tab-count tab-count-active" id="countActive">0</span>
+          </button>
+          <button class="tab-btn" id="tabPaid" onclick="switchTab('paid')">
+            ✅ Paid <span class="tab-count tab-count-paid" id="countPaid">0</span>
+          </button>
+        </div>
+      </div>
+      <div class="search-box">
+        <span style="color:var(--muted);font-size:13px;">🔍</span>
+        <input type="text" id="searchInput" placeholder="Search loans…" oninput="renderTable()">
+      </div>
+    </div>
+
+    <!-- ACTIVE TAB -->
+    <div class="tab-panel show" id="panelActive">
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th><th>Loan</th><th>Payday</th><th>Starting Balance</th>
+              <th>Outstanding ↑</th><th>Paid</th>
+              <th style="min-width:110px;">Progress</th>
+              <th>Monthly</th><th>Status</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="activeTableBody"></tbody>
+        </table>
+        <div class="empty-state" id="emptyActive" style="display:none;">No active loans found.</div>
+      </div>
+    </div>
+
+    <!-- PAID TAB -->
+    <div class="tab-panel" id="panelPaid">
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th><th>Loan</th><th>Payday</th><th>Starting Balance</th>
+              <th>Outstanding</th><th>Total Paid</th>
+              <th style="min-width:110px;">Progress</th>
+              <th>Monthly</th><th>Status</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="paidTableBody"></tbody>
+        </table>
+        <div class="empty-state" id="emptyPaid" style="display:none;">No paid loans yet. Keep going! 💪</div>
+      </div>
+    </div>
+  </div>
+
+</main>
+</div><!-- /appWrapper -->
+
+<!-- ADD LOAN MODAL -->
+<div class="modal-overlay" id="loanModal">
+  <div class="modal">
+    <div class="modal-stripe ms-purple"></div>
+    <div class="modal-title" id="loanModalTitle">Add New Loan</div>
+    <div class="modal-sub">Fill in the loan details below</div>
+    <div class="form-group">
+      <label class="form-label">Loan Name</label>
+      <input class="form-input" id="loanName" placeholder="e.g. SSS LOAN">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Starting Balance (₱)</label>
+        <input class="form-input" id="loanStarting" type="number" placeholder="0.00">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Outstanding Balance (₱)</label>
+        <input class="form-input" id="loanOutstanding" type="number" placeholder="0.00">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Monthly Payment (₱)</label>
+        <input class="form-input" id="loanMonthly" type="number" placeholder="0.00">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Payday Schedule</label>
+        <select class="form-input" id="loanPayday">
+          <option value="13th">13th</option>
+          <option value="28th">28th</option>
+          <option value="both">Both</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Start Date</label>
+      <input class="form-input" id="loanStartDate" type="date">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-lg btn-ghost" onclick="closeModal('loanModal')">Cancel</button>
+      <button class="btn-lg btn-primary" onclick="saveLoan()">Save Loan</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOG PAYMENT MODAL -->
+<div class="modal-overlay" id="paymentModal">
+  <div class="modal">
+    <div class="modal-stripe ms-green"></div>
+    <div class="modal-title">Log a Payment</div>
+    <div class="modal-sub">Select loan and enter how much you paid</div>
+    <div class="pay-info" id="payInfo">Select a loan to see its details</div>
+    <div class="form-group">
+      <label class="form-label">Select Loan</label>
+      <select class="form-input" id="payLoan" onchange="updatePayInfo()"></select>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Payment Amount (₱)</label>
+        <input class="form-input" id="payAmount" type="number" placeholder="0.00">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Payment Date</label>
+        <input class="form-input" id="payDate" type="date">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Payday</label>
+      <select class="form-input" id="payPayday" onchange="updatePayInfo()">
+        <option value="13th">13th Payday</option>
+        <option value="28th">28th Payday</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-lg btn-ghost" onclick="closeModal('paymentModal')">Cancel</button>
+      <button class="btn-lg btn-success" onclick="logPayment()">Log Payment ✓</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT LOAN MODAL -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal">
+    <div class="modal-stripe ms-blue"></div>
+    <div class="modal-title">Update Loan</div>
+    <div class="modal-sub" id="editModalSub">Editing loan</div>
+    <input type="hidden" id="editIdx">
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">New Outstanding Balance (₱)</label>
+        <input class="form-input" id="editOutstanding" type="number">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Monthly Payment (₱)</label>
+        <input class="form-input" id="editMonthly" type="number">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Payday Schedule</label>
+      <select class="form-input" id="editPayday">
+        <option value="13th">13th</option>
+        <option value="28th">28th</option>
+        <option value="both">Both</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-lg btn-ghost" onclick="closeModal('editModal')">Cancel</button>
+      <button class="btn-lg btn-primary" onclick="saveEdit()">Update ✓</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">
+  <span class="toast-icon" id="toastIcon">✅</span>
+  <span id="toastMsg">Done!</span>
+</div>
+
+<!-- CLOUD SYNC via Google Apps Script -->
+<script>
+/*
+  Live cloud sync using your Google Apps Script backend.
+  Data is stored in your own Google Drive spreadsheet.
+  Works from any device, any browser — phone or PC.
+
+  HOW IT WORKS:
+  - Every time you log a payment, add or edit a loan, data is saved
+    to Google Drive automatically.
+  - Opening the dashboard on your phone, PC, or tablet will
+    always pull the latest data.
+  - Polling every 20 seconds keeps all open tabs in sync.
+*/
+
+// ── GOOGLE APPS SCRIPT CONFIG ────────────────────────────────────────────
+const GAS_URL = "https://script.google.com/macros/s/AKfycbxxROmWQQR1UKxQLfFtbRuvqHi_DnTfzP8UfK4MZ1BuPCx2p5NtVwR0ZYAPUD8zw20L/exec";
+
+// ── SYNC ENGINE ──────────────────────────────────────────────────────────
+let syncInterval = null;
+let lastSyncHash = '';
+let isSaving = false;
+
+function hashData(data) {
+  const s = JSON.stringify(data);
+  return s.length + '_' + s.slice(0, 60);
+}
+
+function getCycleKeys() {
+  const cycleKeys = {};
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && k.startsWith('paid_')) cycleKeys[k] = localStorage.getItem(k);
+  }
+  return cycleKeys;
+}
+
+async function gasRequest(params) {
+  // Route through allorigins proxy to bypass CORS
+  const url = GAS_URL + '?' + new URLSearchParams(params).toString();
+  const proxy = 'https://api.allorigins.win/get?url=' + encodeURIComponent(url);
+  const res = await fetch(proxy);
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  const wrapper = await res.json();
+  return JSON.parse(wrapper.contents);
+}
+
+async function cloudPull() {
+  if (isSaving) return;
+  try {
+    const data = await gasRequest({ action: 'get' });
+    if (data?.loans && Array.isArray(data.loans)) {
+      const h = hashData(data.loans);
+      if (h !== lastSyncHash) {
+        lastSyncHash = h;
+        loans = data.loans;
+        localStorage.setItem('debtLoans', JSON.stringify(loans));
+        if (data.cycleKeys) {
+          Object.entries(data.cycleKeys).forEach(([k, v]) => localStorage.setItem(k, v));
+        }
+        if (data.lastResetYM) {
+          localStorage.setItem('lastResetYM', data.lastResetYM);
+        }
+        renderAll();
+        setSyncDot('ok');
+        showBanner('☁️ Synced — data is live across all your devices.', 'ok');
+      } else {
+        setSyncDot('ok');
+      }
+    }
+  } catch(e) {
+    setSyncDot('error');
+    showToast('Sync error: ' + e.message, '❌', '#dc2626');
+  }
+}
+
+window.cloudSave = async function(loansData) {
+  setSyncDot('syncing');
+  isSaving = true;
+  const payload = {
+    action: 'set',
+    loans: loansData,
+    cycleKeys: getCycleKeys(),
+    lastResetYM: localStorage.getItem('lastResetYM') || ''
+  };
+  try {
+    const data = await gasRequest({ action: 'set', data: JSON.stringify(payload) });
+    if (data?.status === 'ok') {
+      lastSyncHash = hashData(loansData);
+      setSyncDot('ok');
+    } else {
+      throw new Error('Save returned: ' + JSON.stringify(data));
+    }
+  } catch(e) {
+    setSyncDot('error');
+    showToast('Cloud save failed — saved locally.','❌','#dc2626');
+  } finally {
+    isSaving = false;
+  }
+};
+
+// Start polling once app is visible
+window.addEventListener('appReady', () => {
+  cloudPull();
+  syncInterval = setInterval(cloudPull, 20000); // pull every 20s
+  showBanner('☁️ Google Drive sync active — changes sync across all devices.', 'ok');
+});
+
+function showBanner(msg, type) {
+  const b = document.getElementById('cloudBanner');
+  if (!b) return;
+  b.className = 'cloud-banner ' + type;
+  document.getElementById('cloudBannerMsg').textContent = msg;
+  if (type === 'ok') setTimeout(() => b.classList.add('hidden'), 5000);
+}
+function setSyncDot(state) {
+  const d = document.getElementById('syncDot');
+  if (!d) return;
+  d.className = 'sync-dot' + (state==='syncing'?' syncing':state==='error'?' error':'');
+}
+window._showBanner = showBanner;
+window._setSyncDot = setSyncDot;
+</script>
+
+<script>
+// ══ AUTH ═══════════════════════════════════════════════════════════════════
+const AUTH = { user:'patty', pass:'041214' };
+let failCount = 0, lockUntil = 0, lockInterval = null;
+
+function doLogin() {
+  if (Date.now() < lockUntil) return;
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value;
+  if (u === AUTH.user && p === AUTH.pass) {
+    failCount = 0;
+    document.getElementById('loginError').classList.remove('show');
+    document.getElementById('loginScreen').classList.add('hidden');
+    document.getElementById('appWrapper').style.display = 'block';
+    document.getElementById('topbarUser').textContent = 'Hi, Patty! 👋';
+    sessionStorage.setItem('dtAuth','1');
+    updateCountdown(); renderAll(); checkMonthlyReset();
+    window.dispatchEvent(new Event('appReady'));
+  } else {
+    failCount++;
+    document.getElementById('attemptsMsg').textContent = failCount < 3 ? `Attempt ${failCount} of 3` : '';
+    if (failCount >= 3) { lockUntil = Date.now() + 60000; failCount = 0; showLock(); }
+    else {
+      document.getElementById('loginError').classList.add('show');
+      document.getElementById('loginPass').value = '';
+      document.getElementById('loginPass').focus();
+    }
+  }
+}
+function showLock() {
+  document.getElementById('loginError').classList.remove('show');
+  document.getElementById('loginLocked').classList.add('show');
+  document.getElementById('attemptsMsg').textContent = '';
+  let rem = Math.ceil((lockUntil - Date.now()) / 1000);
+  document.getElementById('lockTimer').textContent = rem;
+  if (lockInterval) clearInterval(lockInterval);
+  lockInterval = setInterval(() => {
+    rem = Math.ceil((lockUntil - Date.now()) / 1000);
+    document.getElementById('lockTimer').textContent = rem;
+    if (rem <= 0) { clearInterval(lockInterval); document.getElementById('loginLocked').classList.remove('show'); document.getElementById('loginUser').focus(); }
+  }, 1000);
+}
+function doLogout() {
+  sessionStorage.removeItem('dtAuth');
+  document.getElementById('loginScreen').classList.remove('hidden');
+  document.getElementById('appWrapper').style.display = 'none';
+  ['loginUser','loginPass'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('loginError').classList.remove('show');
+  failCount = 0;
+}
+function togglePassword() {
+  const i = document.getElementById('loginPass');
+  i.type = i.type === 'password' ? 'text' : 'password';
+}
+if (sessionStorage.getItem('dtAuth') === '1') {
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('appWrapper').style.display = 'block';
+  document.getElementById('topbarUser').textContent = 'Hi, Patty! 👋';
+  setTimeout(() => { window.dispatchEvent(new Event('appReady')); checkMonthlyReset(); }, 400);
+}
+// ══════════════════════════════════════════════════════════════════════════
+
+// ══ DATA ══════════════════════════════════════════════════════════════════
+const DEFAULT_LOANS = [
+  {name:'GLOAN',starting:6196.98,outstanding:4131.32,monthly:1032.83,payday:'28th',startDate:'2026-02-05',status:'Active'},
+  {name:'SPAYLATER',starting:12382.18,outstanding:8109.07,monthly:4273.11,payday:'13th',startDate:'2026-03-15',status:'Active'},
+  {name:'ATOME',starting:4528.17,outstanding:4528.17,monthly:1011,payday:'13th',startDate:'2026-02-20',status:'Active'},
+  {name:'SSS PAT',starting:43418.16,outstanding:42513.61,monthly:904.55,payday:'13th',startDate:'2026-02-19',status:'Active'},
+  {name:'HDMF MPL',starting:4809.98,outstanding:1692.43,monthly:623.51,payday:'13th',startDate:'2026-02-20',status:'Active'},
+  {name:'HDMF CAL',starting:18916.54,outstanding:18418.73,monthly:497.81,payday:'13th',startDate:'2026-02-20',status:'Active'},
+  {name:'CHINABANK',starting:118980.06,outstanding:99150.01,monthly:3966.01,payday:'28th',startDate:'2025-04-24',status:'Active'},
+  {name:'SSS CARLOS',starting:43418.16,outstanding:43418.16,monthly:1809.09,payday:'28th',startDate:'2026-02-20',status:'Active'},
+  {name:'PAGIBIG CARLOS',starting:8415.57,outstanding:8415.57,monthly:834.65,payday:'28th',startDate:'2024-11-12',status:'Active'},
+  {name:'GLOAN2',starting:6795.54,outstanding:6040.48,monthly:755.06,payday:'28th',startDate:'2026-02-03',status:'Active'},
+  {name:'GLOAN-STEPH',starting:5850.54,outstanding:5199.54,monthly:650.06,payday:'28th',startDate:'2026-03-07',status:'Active'},
+  {name:'KWENTAS',starting:40000,outstanding:40000,monthly:2600,payday:'28th',startDate:'2026-03-09',status:'Active'},
+  {name:'SLOAN',starting:3890.94,outstanding:3890.94,monthly:648.49,payday:'13th',startDate:'2026-03-22',status:'Active'},
+  {name:'EXTRA PAYABLES',starting:4000,outstanding:4000,monthly:0,payday:'both',startDate:'2024-12-01',status:'Active'},
+  {name:'GLOAN1 (28th)',starting:4131.32,outstanding:4131.32,monthly:1032.83,payday:'28th',startDate:'2026-02-05',status:'Active'},
+  {name:'CBS',starting:0,outstanding:0,monthly:3966.01,payday:'13th',startDate:'2026-01-01',status:'Active'},
+];
+let loans = JSON.parse(localStorage.getItem('debtLoans') || 'null') || DEFAULT_LOANS;
+let editingIdx = -1;
+
+function save() {
+  localStorage.setItem('debtLoans', JSON.stringify(loans));
+  if (window.cloudSave) window.cloudSave(loans);
+}
+const fmt = n => '₱' + (+n).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pct = (paid,total) => total > 0 ? Math.round(paid/total*100) : 0;
+
+// ══ COUNTDOWN ════════════════════════════════════════════════════════════
+function getDaysUntil(day) {
+  const now = new Date(), t = new Date(now.getFullYear(),now.getMonth(),day);
+  if (t <= now) t.setMonth(t.getMonth()+1);
+  return Math.ceil((t - now)/86400000);
+}
+function getNextPayday(day) {
+  const now = new Date(), t = new Date(now.getFullYear(),now.getMonth(),day);
+  if (t <= now) t.setMonth(t.getMonth()+1);
+  return t.toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'});
+}
+function updateCountdown() {
+  const d13 = getDaysUntil(13), d28 = getDaysUntil(28);
+  document.getElementById('days13').textContent = d13;
+  document.getElementById('days28').textContent = d28;
+  document.getElementById('pill13').textContent = `13th: ${d13}d`;
+  document.getElementById('pill28').textContent = `28th: ${d28}d`;
+  const nd13 = getNextPayday(13), nd28 = getNextPayday(28);
+  document.getElementById('next13date').textContent = nd13;
+  document.getElementById('next28date').textContent = nd28;
+  document.getElementById('next13label').textContent = 'Next: ' + nd13;
+  document.getElementById('next28label').textContent = 'Next: ' + nd28;
+}
+
+// ══ STATS HEADER (frozen) ════════════════════════════════════════════════
+function renderStats() {
+  const total   = loans.reduce((a,l) => a + +l.starting, 0);
+  const out     = loans.reduce((a,l) => a + +l.outstanding, 0);
+  const paid    = total - out;
+  const monthly = loans.reduce((a,l) => a + +l.monthly, 0);
+  const paidPct = pct(paid,total), outPct = pct(out,total);
+  document.getElementById('statTotal').textContent       = fmt(total);
+  document.getElementById('statOutstanding').textContent = fmt(out);
+  document.getElementById('statPaid').textContent        = fmt(paid);
+  document.getElementById('statMonthly').textContent     = fmt(monthly);
+  document.getElementById('statLoanCount').textContent   = loans.length + ' active loans';
+  document.getElementById('statPct').textContent         = outPct + '% remaining';
+  document.getElementById('statPaidPct').textContent     = paidPct + '% cleared';
+  document.getElementById('outBar').style.width          = outPct + '%';
+  document.getElementById('paidBar').style.width         = paidPct + '%';
+}
+
+// ══ PAYDAY LISTS ══════════════════════════════════════════════════════════
+function getNearestPayday() {
+  // Returns 13 or 28 — whichever payday is next from today
+  const now = new Date();
+  const day = now.getDate();
+  // If today is before the 13th, next is the 13th
+  // If today is 13–27, next is the 28th
+  // If today is 28+, next is the 13th of next month (still return 13)
+  if (day < 13) return 13;
+  if (day < 28) return 28;
+  return 13; // past 28th, next payday is 13th of next month
+}
+
+function renderPaydays() {
+  const now = new Date();
+  const ym  = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0');
+  const nearestPayday = getNearestPayday(); // 13 or 28
+
+  const buildList = (arr, listId, totalId, barId, labelId, paydayNum) => {
+    let tot = 0, paidCount = 0;
+    const el = document.getElementById(listId);
+    if (!arr.length) {
+      el.innerHTML = `<div class="pc-row" style="color:var(--muted);font-size:12px;">No debts assigned</div>`;
+    } else {
+      el.innerHTML = arr.map(l => {
+        tot += +l.monthly;
+
+        // For "both" loans: only show as active/highlighted on the nearest payday card
+        // The other card shows it greyed out waiting its turn
+        const isBoth = l.payday === 'both';
+        const isNearestCard = paydayNum === nearestPayday;
+
+        // Check paid status specifically for this payday slot
+        const cycleKey = `paid_${ym}_${paydayNum}_${l.name}`;
+        const paidThisCycle = localStorage.getItem(cycleKey) === '1';
+        if (paidThisCycle) paidCount++;
+
+        // For "both" loans on the NON-nearest card:
+        // Show as "waiting" (pending) unless the nearest one is already paid
+        const nearestKey = `paid_${ym}_${nearestPayday}_${l.name}`;
+        const nearestPaid = localStorage.getItem(nearestKey) === '1';
+        const isWaiting = isBoth && !isNearestCard && !nearestPaid && !paidThisCycle;
+
+        const paidTag = paidThisCycle
+          ? `<span class="pc-paid-tag ${paydayNum===13?'pc-paid-tag-13':''}">✓ Paid</span>`
+          : isWaiting
+            ? `<span class="pc-waiting-tag">⏳ After ${nearestPayday}th</span>`
+            : '';
+
+        let rowClass = 'pc-row';
+        if (paidThisCycle) rowClass += ' pc-paid-cycle';
+        if (isWaiting) rowClass += ' pc-waiting';
+
+        return `<div class="${rowClass}">
+          <span class="pc-row-name">${l.name}${paidTag}</span>
+          <span class="pc-row-amt">${fmt(l.monthly)}</span>
+        </div>`;
+      }).join('');
+    }
+    document.getElementById(totalId).textContent = fmt(tot);
+    const p = arr.length > 0 ? Math.round(paidCount/arr.length*100) : 0;
+    document.getElementById(barId).style.width = p + '%';
+    document.getElementById(labelId).textContent = `${paidCount} / ${arr.length} paid`;
+  };
+
+  const list13 = loans.filter(l=>l.payday==='13th'||l.payday==='both');
+  const list28 = loans.filter(l=>l.payday==='28th'||l.payday==='both');
+  buildList(list13,'payday13list','total13','cycle13bar','cycle13label',13);
+  buildList(list28,'payday28list','total28','cycle28bar','cycle28label',28);
+}
+
+// ══ CHARTS ════════════════════════════════════════════════════════════════
+let barInst;
+function draw3dPie(canvasId, outstanding, total) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const paid = total - outstanding;
+  const outPct = total > 0 ? outstanding / total : 0.999;
+  const paidPct = total > 0 ? paid / total : 0.001;
+
+  // 3D pie settings
+  const cx = W / 2, cy = H / 2 - 18;
+  const rx = W * 0.40, ry = rx * 0.42; // ellipse radii for top
+  const depth = 36; // 3D thickness
+
+  const segments = [
+    { value: outPct, color: '#dc2626', dark: '#991b1b', label: 'Outstanding' },
+    { value: paidPct, color: '#059669', dark: '#065f46', label: 'Paid' }
+  ];
+
+  // Calculate start/end angles
+  let startAngle = -Math.PI / 2;
+  segments.forEach(s => { s.start = startAngle; s.end = startAngle + s.value * Math.PI * 2; startAngle = s.end; });
+
+  // Draw 3D sides (bottom half only gives depth illusion)
+  segments.forEach(seg => {
+    const midAngle = (seg.start + seg.end) / 2;
+    // Only draw side for segments in the bottom semicircle
+    if (Math.sin(midAngle) > -0.3) {
+      ctx.beginPath();
+      ctx.moveTo(cx + rx * Math.cos(seg.start), cy + ry * Math.sin(seg.start));
+      ctx.lineTo(cx + rx * Math.cos(seg.start), cy + ry * Math.sin(seg.start) + depth);
+      ctx.arc(cx, cy + depth, 0, seg.start, seg.start, false);
+      // draw the arc bottom
+      const steps = Math.max(2, Math.round(Math.abs(seg.end - seg.start) * 30));
+      for (let i = 0; i <= steps; i++) {
+        const a = seg.start + (seg.end - seg.start) * i / steps;
+        if (Math.sin(a) > -0.3) {
+          ctx.lineTo(cx + rx * Math.cos(a), cy + ry * Math.sin(a) + depth);
+        }
+      }
+      ctx.lineTo(cx + rx * Math.cos(seg.end), cy + ry * Math.sin(seg.end));
+      ctx.closePath();
+      ctx.fillStyle = seg.dark;
+      ctx.fill();
+    }
+  });
+
+  // Draw 3D sides properly using trapezoid per segment
+  segments.forEach(seg => {
+    const steps = Math.max(3, Math.round(Math.abs(seg.end - seg.start) * 40));
+    for (let i = 0; i < steps; i++) {
+      const a1 = seg.start + (seg.end - seg.start) * i / steps;
+      const a2 = seg.start + (seg.end - seg.start) * (i + 1) / steps;
+      if (Math.sin((a1 + a2) / 2) < 0) continue; // only bottom half
+      ctx.beginPath();
+      ctx.moveTo(cx + rx * Math.cos(a1), cy + ry * Math.sin(a1));
+      ctx.lineTo(cx + rx * Math.cos(a1), cy + ry * Math.sin(a1) + depth);
+      ctx.lineTo(cx + rx * Math.cos(a2), cy + ry * Math.sin(a2) + depth);
+      ctx.lineTo(cx + rx * Math.cos(a2), cy + ry * Math.sin(a2));
+      ctx.closePath();
+      // gradient shading on side
+      const grd = ctx.createLinearGradient(cx + rx*Math.cos(a1), 0, cx + rx*Math.cos(a2), 0);
+      grd.addColorStop(0, seg.dark);
+      grd.addColorStop(1, seg.color);
+      ctx.fillStyle = grd;
+      ctx.fill();
+    }
+  });
+
+  // Draw top ellipse segments (the face)
+  startAngle = -Math.PI / 2;
+  segments.forEach(seg => {
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.ellipse(cx, cy, rx, ry, 0, seg.start, seg.end);
+    ctx.closePath();
+
+    // Radial gradient for 3D shine
+    const grd = ctx.createRadialGradient(cx - rx*0.2, cy - ry*0.2, 2, cx, cy, rx);
+    grd.addColorStop(0, seg.color + 'ff');
+    grd.addColorStop(0.5, seg.color + 'dd');
+    grd.addColorStop(1, seg.dark + 'cc');
+    ctx.fillStyle = grd;
+    ctx.fill();
+
+    // Stroke
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  });
+
+  // Highlight shine on top face
+  const shine = ctx.createRadialGradient(cx - rx*0.25, cy - ry*0.3, 2, cx, cy, rx * 0.7);
+  shine.addColorStop(0, 'rgba(255,255,255,0.22)');
+  shine.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+  ctx.fillStyle = shine;
+  ctx.fill();
+
+  // Center label
+  ctx.fillStyle = '#14142a';
+  ctx.font = 'bold 13px Sora, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const paidPctLabel = total > 0 ? Math.round(paid/total*100) : 0;
+  ctx.fillText(paidPctLabel + '% paid', cx, cy + ry + depth + 16);
+
+  // Labels on slices
+  segments.forEach(seg => {
+    const midA = (seg.start + seg.end) / 2;
+    const labelX = cx + rx * 0.62 * Math.cos(midA);
+    const labelY = cy + ry * 0.62 * Math.sin(midA);
+    const pctLabel = Math.round(seg.value * 100);
+    if (pctLabel < 5) return;
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 12px Sora, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(pctLabel + '%', labelX, labelY);
+  });
+}
+
+function renderCharts() {
+  const total = loans.reduce((a,l)=>a+ +l.starting,0);
+  const out   = loans.reduce((a,l)=>a+ +l.outstanding,0);
+  const paid  = total - out;
+
+  draw3dPie('pie3dCanvas', out, total);
+  document.getElementById('pie3dTotals').innerHTML =
+    `<span style="color:#dc2626;font-weight:700;">Outstanding: ${fmt(out)}</span><br><span style="color:#059669;font-weight:700;">Paid: ${fmt(paid)}</span>`;
+
+  const sorted = [...loans].filter(l=>+l.outstanding>0).sort((a,b)=>b.outstanding-a.outstanding).slice(0,12);
+  const h = Math.max(200,sorted.length*34+40);
+  document.getElementById('barWrap').style.height = h+'px';
+  if (barInst) barInst.destroy();
+  barInst = new Chart(document.getElementById('barChart').getContext('2d'),{
+    type:'bar',
+    data:{labels:sorted.map(l=>l.name),datasets:[{
+      data:sorted.map(l=>+l.outstanding),
+      backgroundColor:sorted.map(l=>l.payday==='13th'?'#7c3aed':l.payday==='28th'?'#059669':'#d97706'),
+      borderRadius:5
+    }]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+fmt(c.parsed.x)}}},
+      scales:{
+        x:{ticks:{color:'#6b7280',font:{size:10},callback:v=>'₱'+(v/1000).toFixed(0)+'k'},grid:{color:'rgba(0,0,0,0.05)'}},
+        y:{ticks:{color:'#14142a',font:{size:11}},grid:{display:false}}
+      }}
+  });
+}
+
+// ══ TAB SWITCHER ══════════════════════════════════════════════════════════
+let currentTab = 'active';
+function switchTab(tab) {
+  currentTab = tab;
+  document.getElementById('panelActive').classList.toggle('show', tab === 'active');
+  document.getElementById('panelPaid').classList.toggle('show', tab === 'paid');
+  document.getElementById('tabActive').classList.toggle('active-tab', tab === 'active');
+  document.getElementById('tabPaid').classList.toggle('active-tab', tab === 'paid');
+  renderTable();
+}
+
+// ══ TABLE ════════════════════════════════════════════════════════════════
+function buildRow(l, idx, rank) {
+  const paid = (+l.starting) - (+l.outstanding);
+  const p = pct(paid, +l.starting);
+  const fillCls = p>=75?'pfill-hi':p>=40?'pfill-mid':'pfill-lo';
+  const badgeCls = l.payday==='13th'?'b-13':l.payday==='28th'?'b-28':'b-both';
+  const isDone = +l.outstanding <= 0;
+  const statusBadge = isDone ? `<span class="badge b-paid">Paid ✓</span>` : `<span class="badge b-active">Active</span>`;
+  const rowCls = isDone ? 'rdone' : l.payday==='13th'?'r13':l.payday==='28th'?'r28':'rboth';
+  return `<tr class="${rowCls}">
+    <td style="font-size:11px;font-weight:700;color:var(--muted);width:28px;">${rank}</td>
+    <td class="td-name">${l.name}</td>
+    <td><span class="badge ${badgeCls}">${l.payday}</span></td>
+    <td class="td-mono" style="color:var(--muted)">${fmt(l.starting)}</td>
+    <td class="td-mono" style="color:${isDone?'#9ca3af':'#d97706'};font-weight:700;">${fmt(l.outstanding)}</td>
+    <td class="td-mono" style="color:#059669;font-weight:700;">${fmt(paid)}</td>
+    <td>
+      <div style="font-size:10px;color:var(--muted);margin-bottom:4px;font-weight:600;">${p}%</div>
+      <div class="pbar"><div class="pfill ${fillCls}" style="width:${p}%"></div></div>
+    </td>
+    <td class="td-mono">${fmt(l.monthly)}</td>
+    <td>${statusBadge}</td>
+    <td>
+      <div class="acts">
+        <button class="btn btn-pay" onclick="openPayForLoan(${idx})" ${isDone?'disabled':''}>Pay</button>
+        <button class="btn btn-edit" onclick="openEdit(${idx})">Edit</button>
+        <button class="btn btn-del" onclick="deleteLoan(${idx})">Del</button>
+      </div>
+    </td>
+  </tr>`;
+}
+
+function renderTable() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const allFiltered = loans.map((l,i)=>({l,i})).filter(({l})=>l.name.toLowerCase().includes(q));
+
+  // Split active vs paid
+  const activeItems = allFiltered
+    .filter(({l}) => +l.outstanding > 0)
+    .sort((a,b) => +a.l.outstanding - +b.l.outstanding); // smallest → highest
+
+  const paidItems = allFiltered
+    .filter(({l}) => +l.outstanding <= 0)
+    .sort((a,b) => +b.l.starting - +a.l.starting); // largest original first for paid
+
+  // Update tab counts
+  const totalActive = loans.filter(l=>+l.outstanding>0).length;
+  const totalPaid   = loans.filter(l=>+l.outstanding<=0).length;
+  document.getElementById('countActive').textContent = totalActive;
+  document.getElementById('countPaid').textContent = totalPaid;
+
+  // Render Active tab
+  document.getElementById('emptyActive').style.display = activeItems.length ? 'none' : 'block';
+  document.getElementById('activeTableBody').innerHTML = activeItems
+    .map(({l,i}, rank) => buildRow(l, i, rank+1))
+    .join('');
+
+  // Render Paid tab
+  document.getElementById('emptyPaid').style.display = paidItems.length ? 'none' : 'block';
+  document.getElementById('paidTableBody').innerHTML = paidItems
+    .map(({l,i}, rank) => buildRow(l, i, rank+1))
+    .join('');
+}
+
+function renderAll() { renderStats(); renderPaydays(); renderCharts(); renderTable(); }
+
+// ══ TOAST ════════════════════════════════════════════════════════════════
+function showToast(msg='Done!', icon='✅', borderColor='#059669') {
+  document.getElementById('toastMsg').textContent = msg;
+  document.getElementById('toastIcon').textContent = icon;
+  const t = document.getElementById('toast');
+  t.style.borderLeftColor = borderColor;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+// ══ LOAN CRUD ════════════════════════════════════════════════════════════
+function openAddLoan() {
+  document.getElementById('loanModalTitle').textContent = 'Add New Loan';
+  ['loanName','loanStarting','loanOutstanding','loanMonthly'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('loanStartDate').value = new Date().toISOString().split('T')[0];
+  document.getElementById('loanPayday').value = '13th';
+  document.getElementById('loanModal').classList.add('active');
+}
+function saveLoan() {
+  const name=document.getElementById('loanName').value.trim();
+  const starting=parseFloat(document.getElementById('loanStarting').value);
+  const outstanding=parseFloat(document.getElementById('loanOutstanding').value);
+  const monthly=parseFloat(document.getElementById('loanMonthly').value)||0;
+  const payday=document.getElementById('loanPayday').value;
+  const startDate=document.getElementById('loanStartDate').value;
+  if(!name||isNaN(starting)||isNaN(outstanding)) return showToast('Fill all required fields.','⚠️','#d97706');
+  loans.push({name,starting,outstanding,monthly,payday,startDate,status:'Active'});
+  save(); renderAll(); closeModal('loanModal');
+  showToast('Loan added: '+name,'✅','#059669');
+}
+
+function openAddPayment() {
+  const sel = document.getElementById('payLoan');
+  sel.innerHTML = loans.map((l,i)=>`<option value="${i}">${l.name} — ${fmt(l.outstanding)}</option>`).join('');
+  document.getElementById('payDate').value = new Date().toISOString().split('T')[0];
+  document.getElementById('payAmount').value = '';
+  // Default payday selector to the nearest upcoming one
+  document.getElementById('payPayday').value = getNearestPayday() === 13 ? '13th' : '28th';
+  updatePayInfo();
+  document.getElementById('paymentModal').classList.add('active');
+}
+function openPayForLoan(idx) {
+  openAddPayment();
+  const sel = document.getElementById('payLoan');
+  sel.value = idx;
+  const l = loans[idx];
+  document.getElementById('payAmount').value = l.monthly > 0 ? l.monthly : '';
+  // For "both" loans: default to the nearest upcoming payday
+  // For single-schedule loans: lock to their assigned payday
+  if (l.payday === 'both') {
+    document.getElementById('payPayday').value = getNearestPayday() === 13 ? '13th' : '28th';
+  } else {
+    document.getElementById('payPayday').value = l.payday;
+  }
+  updatePayInfo();
+}
+function updatePayInfo() {
+  const idx = parseInt(document.getElementById('payLoan').value);
+  const l = loans[idx];
+  if (!l) return;
+  const now = new Date();
+  const ym = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0');
+  const selPayday = document.getElementById('payPayday').value;
+  const paydayNum = selPayday === '13th' ? 13 : 28;
+  const cycleKey = `paid_${ym}_${paydayNum}_${l.name}`;
+  const alreadyPaid = localStorage.getItem(cycleKey) === '1';
+  const alreadyPaidNote = alreadyPaid
+    ? `<span style="background:#d1fae5;color:#065f46;padding:2px 8px;border-radius:8px;font-size:11px;margin-left:6px;">✓ Already paid this cycle</span>`
+    : '';
+  const schedLabel = l.payday === 'both'
+    ? `<span style="background:#fef3c7;color:#92400e;padding:2px 8px;border-radius:8px;font-size:11px;">Both paydays</span>`
+    : '';
+  document.getElementById('payInfo').innerHTML =
+    `<strong>${l.name}</strong> ${schedLabel}${alreadyPaidNote}<br>Outstanding: <span style="font-family:'DM Mono',monospace;font-size:15px;">${fmt(l.outstanding)}</span> &nbsp;·&nbsp; Monthly: <span style="font-family:'DM Mono',monospace;">${fmt(l.monthly)}</span>`;
+}
+function logPayment() {
+  const idx = parseInt(document.getElementById('payLoan').value);
+  const amt = parseFloat(document.getElementById('payAmount').value);
+  if (isNaN(amt)||amt<=0) return showToast('Enter a valid amount.','⚠️','#d97706');
+  const l = loans[idx];
+  l.outstanding = Math.max(0, +l.outstanding - amt);
+  if (l.outstanding===0) l.status='Paid';
+
+  // Only mark the SPECIFIC payday the user selected — never auto-mark both
+  const now = new Date();
+  const ym = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0');
+  const selectedPayday = document.getElementById('payPayday').value; // '13th' or '28th'
+  const paydayNum = selectedPayday === '13th' ? 13 : 28;
+  localStorage.setItem(`paid_${ym}_${paydayNum}_${l.name}`, '1');
+
+  save(); renderAll(); closeModal('paymentModal');
+  showToast(`₱${amt.toLocaleString()} paid on ${l.name} (${selectedPayday})`,'💸','#059669');
+}
+
+// ══ MONTHLY RESET ════════════════════════════════════════════════════════
+function checkMonthlyReset() {
+  const now = new Date();
+  const ym = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0');
+  const lastResetYM = localStorage.getItem('lastResetYM') || '';
+
+  if (lastResetYM !== ym) {
+    // New month detected — show reset banner
+    const banner = document.getElementById('resetBanner');
+    banner.classList.remove('hidden');
+    document.getElementById('resetBannerSub').textContent =
+      `New month (${now.toLocaleString('en-PH',{month:'long',year:'numeric'})}) detected! Reset payment checkmarks to track fresh obligations.`;
+  }
+}
+
+function doMonthlyReset() {
+  const now = new Date();
+  const ym = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0');
+
+  // Clear all cycle payment keys
+  const keysToRemove = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && k.startsWith('paid_') && !k.startsWith(`paid_${ym}_`)) {
+      keysToRemove.push(k);
+    }
+  }
+  keysToRemove.forEach(k => localStorage.removeItem(k));
+
+  // Save current month as reset month
+  localStorage.setItem('lastResetYM', ym);
+  document.getElementById('resetBanner').classList.add('hidden');
+  renderAll();
+  showToast(`Cycle reset for ${now.toLocaleString('en-PH',{month:'long'})}! All payments unmarked.`,'🔄','#7c3aed');
+}
+
+function openEdit(idx) {
+  editingIdx = idx;
+  const l = loans[idx];
+  document.getElementById('editIdx').value = idx;
+  document.getElementById('editModalSub').textContent = 'Editing: ' + l.name;
+  document.getElementById('editOutstanding').value = l.outstanding;
+  document.getElementById('editMonthly').value = l.monthly;
+  document.getElementById('editPayday').value = l.payday;
+  document.getElementById('editModal').classList.add('active');
+}
+function saveEdit() {
+  const idx = parseInt(document.getElementById('editIdx').value);
+  const l = loans[idx];
+  const out = parseFloat(document.getElementById('editOutstanding').value);
+  const monthly = parseFloat(document.getElementById('editMonthly').value)||0;
+  const payday = document.getElementById('editPayday').value;
+  if (isNaN(out)) return showToast('Enter a valid balance.','⚠️','#d97706');
+  l.outstanding=out; l.monthly=monthly; l.payday=payday;
+  if (out<=0) l.status='Paid';
+  save(); renderAll(); closeModal('editModal');
+  showToast('Updated: '+l.name,'✏️','#2563eb');
+}
+
+function deleteLoan(idx) {
+  if (!confirm(`Delete "${loans[idx].name}"? Cannot be undone.`)) return;
+  const name = loans[idx].name;
+  loans.splice(idx,1);
+  save(); renderAll();
+  showToast('Deleted: '+name,'🗑️','#dc2626');
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+document.querySelectorAll('.modal-overlay').forEach(m=>{
+  m.addEventListener('click',e=>{ if(e.target===m) m.classList.remove('active'); });
+});
+
+// ══ BOOT ═════════════════════════════════════════════════════════════════
+updateCountdown();
+setInterval(updateCountdown, 60000);
+
+// Schedule a check at midnight every day to catch month rollovers
+function scheduleMidnightCheck() {
+  const now = new Date();
+  const msUntilMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()+1, 0, 0, 5).getTime() - now.getTime();
+  setTimeout(() => { checkMonthlyReset(); renderPaydays(); scheduleMidnightCheck(); }, msUntilMidnight);
+}
+scheduleMidnightCheck();
+
+if (sessionStorage.getItem('dtAuth')==='1') {
+  renderAll();
+  checkMonthlyReset();
+}
+</script>
+</body>
+</html>
